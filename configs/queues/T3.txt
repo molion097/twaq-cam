@@ -1,0 +1,13 @@
+# PM2.5 month CV, image+weather S2 and image+weather+DCT S0 (S0+weather itself is in T01).
+train --target pm25 --backbone s2 --weather --scheme month6 --fold fold1
+train --target pm25 --backbone s2 --weather --scheme month6 --fold fold2
+train --target pm25 --backbone s2 --weather --scheme month6 --fold fold3
+train --target pm25 --backbone s2 --weather --scheme month6 --fold fold4
+train --target pm25 --backbone s2 --weather --scheme month6 --fold fold5
+train --target pm25 --backbone s2 --weather --scheme month6 --fold fold6
+train --target pm25 --backbone s0 --weather --dct --scheme month6 --fold fold1
+train --target pm25 --backbone s0 --weather --dct --scheme month6 --fold fold2
+train --target pm25 --backbone s0 --weather --dct --scheme month6 --fold fold3
+train --target pm25 --backbone s0 --weather --dct --scheme month6 --fold fold4
+train --target pm25 --backbone s0 --weather --dct --scheme month6 --fold fold5
+train --target pm25 --backbone s0 --weather --dct --scheme month6 --fold fold6

@@ -1,0 +1,26 @@
+# PM2.5 imbalance methods, S0 image+weather, month6 (same unbalanced test folds); focal loss (the default) is in T01.
+train --target pm25 --backbone s0 --weather --cls-loss weighted_ce --scheme month6 --fold fold1
+train --target pm25 --backbone s0 --weather --cls-loss weighted_ce --scheme month6 --fold fold2
+train --target pm25 --backbone s0 --weather --cls-loss weighted_ce --scheme month6 --fold fold3
+train --target pm25 --backbone s0 --weather --cls-loss weighted_ce --scheme month6 --fold fold4
+train --target pm25 --backbone s0 --weather --cls-loss weighted_ce --scheme month6 --fold fold5
+train --target pm25 --backbone s0 --weather --cls-loss weighted_ce --scheme month6 --fold fold6
+train --target pm25 --backbone s0 --weather --sampler oversample --scheme month6 --fold fold1
+train --target pm25 --backbone s0 --weather --sampler oversample --scheme month6 --fold fold2
+train --target pm25 --backbone s0 --weather --sampler oversample --scheme month6 --fold fold3
+train --target pm25 --backbone s0 --weather --sampler oversample --scheme month6 --fold fold4
+train --target pm25 --backbone s0 --weather --sampler oversample --scheme month6 --fold fold5
+train --target pm25 --backbone s0 --weather --sampler oversample --scheme month6 --fold fold6
+train --target pm25 --backbone s0 --weather --sampler undersample --scheme month6 --fold fold1
+train --target pm25 --backbone s0 --weather --sampler undersample --scheme month6 --fold fold2
+train --target pm25 --backbone s0 --weather --sampler undersample --scheme month6 --fold fold3
+train --target pm25 --backbone s0 --weather --sampler undersample --scheme month6 --fold fold4
+train --target pm25 --backbone s0 --weather --sampler undersample --scheme month6 --fold fold5
+train --target pm25 --backbone s0 --weather --sampler undersample --scheme month6 --fold fold6
+# PE-PM2.5 (Fang et al., IEEE Sens. J. 2024), the authors' code (external/PE-PM2.5 @52e7552, research use), our splits; PM2.5 only (single-output method).
+pepm25 --target pm25 --scheme month6 --fold fold1
+pepm25 --target pm25 --scheme month6 --fold fold2
+pepm25 --target pm25 --scheme month6 --fold fold3
+pepm25 --target pm25 --scheme month6 --fold fold4
+pepm25 --target pm25 --scheme month6 --fold fold5
+pepm25 --target pm25 --scheme month6 --fold fold6

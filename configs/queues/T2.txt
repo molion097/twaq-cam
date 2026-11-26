@@ -1,0 +1,21 @@
+# Other backbones with the same weather branch, gate and heads, PM2.5, month CV.
+# SCCNet and DOViT are not retrained (paper, Sect. 5.2).
+train --target pm25 --backbone resnet50 --weather --scheme month6 --fold fold1
+train --target pm25 --backbone resnet50 --weather --scheme month6 --fold fold2
+train --target pm25 --backbone resnet50 --weather --scheme month6 --fold fold3
+train --target pm25 --backbone resnet50 --weather --scheme month6 --fold fold4
+train --target pm25 --backbone resnet50 --weather --scheme month6 --fold fold5
+train --target pm25 --backbone resnet50 --weather --scheme month6 --fold fold6
+train --target pm25 --backbone mobilenetv2 --weather --scheme month6 --fold fold1
+train --target pm25 --backbone mobilenetv2 --weather --scheme month6 --fold fold2
+train --target pm25 --backbone mobilenetv2 --weather --scheme month6 --fold fold3
+train --target pm25 --backbone mobilenetv2 --weather --scheme month6 --fold fold4
+train --target pm25 --backbone mobilenetv2 --weather --scheme month6 --fold fold5
+train --target pm25 --backbone mobilenetv2 --weather --scheme month6 --fold fold6
+# A recent mobile backbone: iFormer-M (ICLR 2025)
+train --target pm25 --backbone iformer_m --weather --scheme month6 --fold fold1
+train --target pm25 --backbone iformer_m --weather --scheme month6 --fold fold2
+train --target pm25 --backbone iformer_m --weather --scheme month6 --fold fold3
+train --target pm25 --backbone iformer_m --weather --scheme month6 --fold fold4
+train --target pm25 --backbone iformer_m --weather --scheme month6 --fold fold5
+train --target pm25 --backbone iformer_m --weather --scheme month6 --fold fold6

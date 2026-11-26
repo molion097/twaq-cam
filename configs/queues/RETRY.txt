@@ -1,0 +1,2 @@
+# Retry of a run that did not converge (aq.convergence: same settings, seed 43)
+train --target pm10 --backbone s0 --weather --scheme month6 --fold fold1 --seed 43

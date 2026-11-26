@@ -1,0 +1,154 @@
+# Baselines and the image+weather, image-only and weather-only networks: month CV first, then the transfer
+# split, then the later-year training.
+baselines --scheme month6
+baselines --scheme transfer
+train --target pm25 --weather --scheme month6 --fold fold1
+train --target pm25 --weather --scheme month6 --fold fold2
+train --target pm25 --weather --scheme month6 --fold fold3
+train --target pm25 --weather --scheme month6 --fold fold4
+train --target pm25 --weather --scheme month6 --fold fold5
+train --target pm25 --weather --scheme month6 --fold fold6
+train --target pm10 --weather --scheme month6 --fold fold1
+train --target pm10 --weather --scheme month6 --fold fold2
+train --target pm10 --weather --scheme month6 --fold fold3
+train --target pm10 --weather --scheme month6 --fold fold4
+train --target pm10 --weather --scheme month6 --fold fold5
+train --target pm10 --weather --scheme month6 --fold fold6
+train --target aqi --weather --scheme month6 --fold fold1
+train --target aqi --weather --scheme month6 --fold fold2
+train --target aqi --weather --scheme month6 --fold fold3
+train --target aqi --weather --scheme month6 --fold fold4
+train --target aqi --weather --scheme month6 --fold fold5
+train --target aqi --weather --scheme month6 --fold fold6
+train --target pm25 --backbone s0 --weather --scheme month6 --fold fold1
+train --target pm25 --backbone s0 --weather --scheme month6 --fold fold2
+train --target pm25 --backbone s0 --weather --scheme month6 --fold fold3
+train --target pm25 --backbone s0 --weather --scheme month6 --fold fold4
+train --target pm25 --backbone s0 --weather --scheme month6 --fold fold5
+train --target pm25 --backbone s0 --weather --scheme month6 --fold fold6
+train --target pm25 --backbone s0 --scheme month6 --fold fold1
+train --target pm25 --backbone s0 --scheme month6 --fold fold2
+train --target pm25 --backbone s0 --scheme month6 --fold fold3
+train --target pm25 --backbone s0 --scheme month6 --fold fold4
+train --target pm25 --backbone s0 --scheme month6 --fold fold5
+train --target pm25 --backbone s0 --scheme month6 --fold fold6
+train --target pm10 --backbone s0 --weather --scheme month6 --fold fold1
+train --target pm10 --backbone s0 --weather --scheme month6 --fold fold2
+train --target pm10 --backbone s0 --weather --scheme month6 --fold fold3
+train --target pm10 --backbone s0 --weather --scheme month6 --fold fold4
+train --target pm10 --backbone s0 --weather --scheme month6 --fold fold5
+train --target pm10 --backbone s0 --weather --scheme month6 --fold fold6
+train --target pm10 --backbone s0 --scheme month6 --fold fold1
+train --target pm10 --backbone s0 --scheme month6 --fold fold2
+train --target pm10 --backbone s0 --scheme month6 --fold fold3
+train --target pm10 --backbone s0 --scheme month6 --fold fold4
+train --target pm10 --backbone s0 --scheme month6 --fold fold5
+train --target pm10 --backbone s0 --scheme month6 --fold fold6
+train --target aqi --backbone s0 --weather --scheme month6 --fold fold1
+train --target aqi --backbone s0 --weather --scheme month6 --fold fold2
+train --target aqi --backbone s0 --weather --scheme month6 --fold fold3
+train --target aqi --backbone s0 --weather --scheme month6 --fold fold4
+train --target aqi --backbone s0 --weather --scheme month6 --fold fold5
+train --target aqi --backbone s0 --weather --scheme month6 --fold fold6
+train --target aqi --backbone s0 --scheme month6 --fold fold1
+train --target aqi --backbone s0 --scheme month6 --fold fold2
+train --target aqi --backbone s0 --scheme month6 --fold fold3
+train --target aqi --backbone s0 --scheme month6 --fold fold4
+train --target aqi --backbone s0 --scheme month6 --fold fold5
+train --target aqi --backbone s0 --scheme month6 --fold fold6
+train --target pm25 --backbone s0 --weather --scheme transfer --fold 037_H1
+train --target pm25 --backbone s0 --weather --scheme transfer --fold 037_H2
+train --target pm25 --backbone s0 --weather --scheme transfer --fold 041_H1
+train --target pm25 --backbone s0 --weather --scheme transfer --fold 041_H2
+train --target pm25 --backbone s0 --weather --scheme transfer --fold 049_H1
+train --target pm25 --backbone s0 --weather --scheme transfer --fold 049_H2
+train --target pm25 --backbone s0 --weather --scheme transfer --fold 052_H1
+train --target pm25 --backbone s0 --weather --scheme transfer --fold 052_H2
+train --target pm25 --backbone s0 --weather --scheme transfer --fold 075_H1
+train --target pm25 --backbone s0 --weather --scheme transfer --fold 075_H2
+train --target pm25 --backbone s0 --scheme transfer --fold 037_H1
+train --target pm25 --backbone s0 --scheme transfer --fold 037_H2
+train --target pm25 --backbone s0 --scheme transfer --fold 041_H1
+train --target pm25 --backbone s0 --scheme transfer --fold 041_H2
+train --target pm25 --backbone s0 --scheme transfer --fold 049_H1
+train --target pm25 --backbone s0 --scheme transfer --fold 049_H2
+train --target pm25 --backbone s0 --scheme transfer --fold 052_H1
+train --target pm25 --backbone s0 --scheme transfer --fold 052_H2
+train --target pm25 --backbone s0 --scheme transfer --fold 075_H1
+train --target pm25 --backbone s0 --scheme transfer --fold 075_H2
+train --target pm25 --weather --scheme transfer --fold 037_H1
+train --target pm25 --weather --scheme transfer --fold 037_H2
+train --target pm25 --weather --scheme transfer --fold 041_H1
+train --target pm25 --weather --scheme transfer --fold 041_H2
+train --target pm25 --weather --scheme transfer --fold 049_H1
+train --target pm25 --weather --scheme transfer --fold 049_H2
+train --target pm25 --weather --scheme transfer --fold 052_H1
+train --target pm25 --weather --scheme transfer --fold 052_H2
+train --target pm25 --weather --scheme transfer --fold 075_H1
+train --target pm25 --weather --scheme transfer --fold 075_H2
+train --target pm10 --backbone s0 --weather --scheme transfer --fold 037_H1
+train --target pm10 --backbone s0 --weather --scheme transfer --fold 037_H2
+train --target pm10 --backbone s0 --weather --scheme transfer --fold 041_H1
+train --target pm10 --backbone s0 --weather --scheme transfer --fold 041_H2
+train --target pm10 --backbone s0 --weather --scheme transfer --fold 049_H1
+train --target pm10 --backbone s0 --weather --scheme transfer --fold 049_H2
+train --target pm10 --backbone s0 --weather --scheme transfer --fold 052_H1
+train --target pm10 --backbone s0 --weather --scheme transfer --fold 052_H2
+train --target pm10 --backbone s0 --weather --scheme transfer --fold 075_H1
+train --target pm10 --backbone s0 --weather --scheme transfer --fold 075_H2
+train --target pm10 --backbone s0 --scheme transfer --fold 037_H1
+train --target pm10 --backbone s0 --scheme transfer --fold 037_H2
+train --target pm10 --backbone s0 --scheme transfer --fold 041_H1
+train --target pm10 --backbone s0 --scheme transfer --fold 041_H2
+train --target pm10 --backbone s0 --scheme transfer --fold 049_H1
+train --target pm10 --backbone s0 --scheme transfer --fold 049_H2
+train --target pm10 --backbone s0 --scheme transfer --fold 052_H1
+train --target pm10 --backbone s0 --scheme transfer --fold 052_H2
+train --target pm10 --backbone s0 --scheme transfer --fold 075_H1
+train --target pm10 --backbone s0 --scheme transfer --fold 075_H2
+train --target pm10 --weather --scheme transfer --fold 037_H1
+train --target pm10 --weather --scheme transfer --fold 037_H2
+train --target pm10 --weather --scheme transfer --fold 041_H1
+train --target pm10 --weather --scheme transfer --fold 041_H2
+train --target pm10 --weather --scheme transfer --fold 049_H1
+train --target pm10 --weather --scheme transfer --fold 049_H2
+train --target pm10 --weather --scheme transfer --fold 052_H1
+train --target pm10 --weather --scheme transfer --fold 052_H2
+train --target pm10 --weather --scheme transfer --fold 075_H1
+train --target pm10 --weather --scheme transfer --fold 075_H2
+train --target aqi --backbone s0 --weather --scheme transfer --fold 037_H1
+train --target aqi --backbone s0 --weather --scheme transfer --fold 037_H2
+train --target aqi --backbone s0 --weather --scheme transfer --fold 041_H1
+train --target aqi --backbone s0 --weather --scheme transfer --fold 041_H2
+train --target aqi --backbone s0 --weather --scheme transfer --fold 049_H1
+train --target aqi --backbone s0 --weather --scheme transfer --fold 049_H2
+train --target aqi --backbone s0 --weather --scheme transfer --fold 052_H1
+train --target aqi --backbone s0 --weather --scheme transfer --fold 052_H2
+train --target aqi --backbone s0 --weather --scheme transfer --fold 075_H1
+train --target aqi --backbone s0 --weather --scheme transfer --fold 075_H2
+train --target aqi --backbone s0 --scheme transfer --fold 037_H1
+train --target aqi --backbone s0 --scheme transfer --fold 037_H2
+train --target aqi --backbone s0 --scheme transfer --fold 041_H1
+train --target aqi --backbone s0 --scheme transfer --fold 041_H2
+train --target aqi --backbone s0 --scheme transfer --fold 049_H1
+train --target aqi --backbone s0 --scheme transfer --fold 049_H2
+train --target aqi --backbone s0 --scheme transfer --fold 052_H1
+train --target aqi --backbone s0 --scheme transfer --fold 052_H2
+train --target aqi --backbone s0 --scheme transfer --fold 075_H1
+train --target aqi --backbone s0 --scheme transfer --fold 075_H2
+train --target aqi --weather --scheme transfer --fold 037_H1
+train --target aqi --weather --scheme transfer --fold 037_H2
+train --target aqi --weather --scheme transfer --fold 041_H1
+train --target aqi --weather --scheme transfer --fold 041_H2
+train --target aqi --weather --scheme transfer --fold 049_H1
+train --target aqi --weather --scheme transfer --fold 049_H2
+train --target aqi --weather --scheme transfer --fold 052_H1
+train --target aqi --weather --scheme transfer --fold 052_H2
+train --target aqi --weather --scheme transfer --fold 075_H1
+train --target aqi --weather --scheme transfer --fold 075_H2
+train --target pm25 --backbone s0 --weather --scheme oyear --fold all2024
+train --target pm25 --backbone s0 --scheme oyear --fold all2024
+train --target pm10 --backbone s0 --weather --scheme oyear --fold all2024
+train --target pm10 --backbone s0 --scheme oyear --fold all2024
+train --target aqi --backbone s0 --weather --scheme oyear --fold all2024
+train --target aqi --backbone s0 --scheme oyear --fold all2024

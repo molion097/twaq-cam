@@ -1,0 +1,20 @@
+# LiteRT export and desktop LiteRT checks (aq.export, diagnostics/phone_parity_*), CPU only.
+#   conda env create -f environment-export.yml && conda activate aq-export
+name: aq-export
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+      - torch==2.14.1+cpu
+      - torchvision==0.29.1+cpu
+      - timm==1.0.31
+      - numpy==2.4.6
+      - pandas==3.1.1
+      - scipy==1.17.1
+      - scikit-learn==1.9.1
+      - pillow==13.0.0
+      - litert-torch==0.10.0
+      - ai-edge-litert==2.3.0

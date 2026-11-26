@@ -1,0 +1,8 @@
+# data and results live outside the repository: unpack the Zenodo record into data/ (or set AQ_DATA) and
+# results go to results/ (or AQ_RESULTS); see README.md
+/data
+/results
+__pycache__/
+*.pyc
+.pytest_cache/
+/external

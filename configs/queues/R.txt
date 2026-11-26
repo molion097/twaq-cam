@@ -1,0 +1,2 @@
+# Random 70/15/15 frame split (splits/random_pm25.csv): reference for neighbouring-hour leakage only
+train --target pm25 --backbone s0 --weather --scheme random_pm25 --fold orig
