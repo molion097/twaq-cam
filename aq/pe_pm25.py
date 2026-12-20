@@ -216,6 +216,9 @@ def main(argv=None):
     if argv is None:
         argv = sys.argv[1:]
     if argv[:1] == ["cache"]:
+        if {"-h", "--help"} & set(argv[1:]):
+            print(__doc__)
+            return 0
         build_cache()
         return 0
     a = parse(argv)

@@ -1,8 +1,9 @@
 """Hourly weather inputs from CODiS (Central Weather Administration, codis.cwa.gov.tw) for the frames.
 
 Rule (checked on all 2024 frames): the weather of a frame stamped YYYY-MM-DD HH:00 is the CODiS
-hourly observation at HH:00 of the CWA station co-named with the air quality station (037 C0K400 Douliu, 041 C0K530
-Taixi, 049 C0V680 Renwu, 052 C0V720 Linyuan, 075 467990 Matsu): air temperature (degC), relative humidity (%),
+hourly observation at HH:00 of the CWA station co-named with the air quality station (037 C0K400 Douliu 1.0 km away,
+041 C0K530 Taixi 0.2 km, 049 C0V680 Renwu 2.0 km, 052 C0V720 Linyuan 3.6 km, 075 467990 Matsu 3.4 km; haversine on the
+CODiS station-list and MOENV station coordinates): air temperature (degC), relative humidity (%),
 wind speed (m/s) and direction (deg). Files: single-element hourly monthly reports as downloaded from CODiS,
 <data>/weather/codis/<station>/<Element>_<YYYY-MM>.csv (Element = AirTemperature, RelativeHumidity, WindSpeed), a
 day x hour table where column h = hour h:00 ("--", "X", "V" etc. = missing). CWA's member terms do not allow us to

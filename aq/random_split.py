@@ -7,6 +7,8 @@ on the frames that have the label t:
   nearest   the label of the same station's training frame nearest in time (any gap; if the nearest earlier and later
             frames are equally far, their labels are averaged), used as the prediction for every test frame: no image,
             no weather, no training. Scored by RMSE, MAE and R2 over all test frames.
+  network   (PM2.5, once its runs exist) the image+weather network trained on the random split, scored on its test
+            frames, and the same network's pooled out-of-fold month-CV predictions on the same frames.
 CPU only (parsing and statistics; no image is read).
 
 usage: python -m aq.random_split [--out results/analysis/random_split_copy.json]
@@ -18,6 +20,7 @@ import os
 import numpy as np
 import pandas as pd
 
+from . import analysis as A
 from . import metrics as M
 from . import paths
 
@@ -72,6 +75,25 @@ def analyse(m: pd.DataFrame, split: pd.DataFrame, target: str) -> dict:
             "nearest": M.regression(p["y"], p["pred"])}
 
 
+def network_vs_month_cv(target: str = "pm25", model: str = "s0+w") -> dict:
+    """The network trained on the random split (run <target>__<model>__random_<target>__orig) and the same network's
+    pooled out-of-fold month-CV predictions, both scored on the random split's test frames that each predicts.
+    {'status': 'missing'} while any of the runs is unfinished."""
+    rs = A.load(target, model, f"random_{target}", "orig")
+    cv = [A.load(target, model, "month6", f) for f in A.MONTH6_FOLDS]
+    if rs is None or any(c is None for c in cv):
+        return {"status": "missing"}
+    cv = pd.concat(cv)
+    assert cv.index.is_unique, "a frame is tested in two month-CV folds"
+    rs = rs[rs["y"].notna() & rs["pred"].notna()]
+    cv = cv[cv["y"].notna() & cv["pred"].notna()]
+    idx = rs.index.intersection(cv.index)
+    assert np.allclose(rs.loc[idx, "y"], cv.loc[idx, "y"]), "labels differ between the two runs"
+    return {"status": "complete", "target": target, "model": model, "n_random_test": int(len(rs)), "n": int(len(idx)),
+            "random_split": M.regression(rs.loc[idx, "y"], rs.loc[idx, "pred"]),
+            "month_cv_same_frames": M.regression(cv.loc[idx, "y"], cv.loc[idx, "pred"])}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--manifest", default=paths.data(paths.MANIFEST["2024"]))
@@ -81,14 +103,18 @@ def main():
     m = load_manifest(a.manifest)
     res = {t: analyse(m, pd.read_csv(os.path.join(a.splits, f"random_{t}.csv"), keep_default_na=False), t)
            for t in TARGETS}
+    net = network_vs_month_cv()
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w") as f:
-        json.dump({"script": "aq.random_split", "results": res}, f, indent=2)
+        json.dump({"script": "aq.random_split", "results": res, "network": net}, f, indent=2)
         f.write("\n")
     for t, r in res.items():
         c, n = r["coverage_within_1h"], r["nearest"]
         print(f"{t:5s} within 1 h {c['pct']:.2f}% ({c['n']}/{c['n_test']}); nearest-frame copy RMSE {n['rmse']:.3f}"
               f" R2 {n['r2']:.3f} (n {n['n']})")
+    if net["status"] == "complete":
+        print(f"pm25  network on the random split RMSE {net['random_split']['rmse']:.3f}, its month-CV predictions on"
+              f" the same {net['n']} frames {net['month_cv_same_frames']['rmse']:.3f}")
     print("wrote", a.out)
 
 

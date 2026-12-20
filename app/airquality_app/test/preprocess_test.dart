@@ -1,4 +1,4 @@
-// The Dart preprocessing must equal the Python pipeline (code/aq/cache.py + data.py) bit for bit on a lossless
+// The Dart preprocessing must equal the Python pipeline (aq/cache.py + aq/data.py) bit for bit on a lossless
 // frame: fixtures from Python (test/fixtures/: a random 1280x695 PNG, the expected NCHW float32 tensor, and PIL's
 // NEAREST index sequence). JPEG decoding is deliberately excluded here; it is measured on the phones.
 import 'dart:io';

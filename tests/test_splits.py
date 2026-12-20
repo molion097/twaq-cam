@@ -1,4 +1,4 @@
-"""Leakage checks for the committed split files. Run: python -m pytest tests (from code/)."""
+"""Leakage checks for the committed split files. Run: python -m pytest tests (from the repository root)."""
 import os
 
 import numpy as np
@@ -61,6 +61,57 @@ def test_transfer():
         assert min_gap_days(M.loc[r == "val", "date"], test["date"]) >= 2  # validation never touches test
         val_months = set(M.loc[r == "val", "month"])
         assert len(val_months) == 1 and not val_months & set(test["month"])  # one month, from the other half
+
+
+def _cols(s):
+    return [c for c in s.columns if c != "name"]
+
+
+def test_month6sub():
+    full, sub, tr = load("month6"), load("month6sub"), load("transfer")
+    n = int(np.median([(tr[c] == "train").sum() for c in _cols(tr)]))
+    assert _cols(sub) == _cols(full)
+    for c in _cols(full):
+        assert ((sub[c] == "train").sum()) == n
+        assert ((sub[c] == "train") <= (full[c] == "train")).all()  # a subset of the month6 training rows
+        for role in ("val", "test"):
+            assert ((sub[c] == role) == (full[c] == role)).all()
+
+
+def test_month6day():
+    full, sub, tr = load("month6"), load("month6day"), load("transfer")
+    n = int(np.median([(tr[c] == "train").sum() for c in _cols(tr)]))
+    day = M["station"] + "_" + M["date"]
+    lo = min(day[tr[c] == "train"].nunique() for c in _cols(tr))
+    hi = max(day[tr[c] == "train"].nunique() for c in _cols(tr))
+    assert _cols(sub) == _cols(full)
+    for c in _cols(full):
+        t, f = sub[c] == "train", full[c] == "train"
+        assert t.sum() == n
+        assert (t <= f).all()  # a subset of the month6 training rows
+        for role in ("val", "test"):
+            assert ((sub[c] == role) == (full[c] == role)).all()
+        kept, avail = day[t].value_counts(), day[f].value_counts()
+        assert (kept < avail[kept.index]).sum() <= 1  # whole days, except the one cut to the exact count
+        assert 0.9 * lo <= len(kept) <= 1.1 * hi  # about as many station-days as transfer trains on
+        assert set(M.loc[t, "station"]) == set(M["station"])  # every station seen
+
+
+def test_transferseen():
+    tr, ts = load("transfer"), load("transferseen")
+    assert _cols(ts) == _cols(tr)
+    for c in _cols(tr):
+        st, _ = c.split("_")
+        a, b = tr[c], ts[c]
+        for role in ("val", "test"):
+            assert ((a == role) == (b == role)).all()
+        assert (b == "train").sum() == (a == "train").sum()
+        train = M[b == "train"]
+        test = M[b == "test"]
+        assert st in set(train["station"])  # the test station is seen
+        assert not set(test["month"] % 2) & set(train["month"] % 2)  # still the other half only
+        assert min_gap_days(train["date"], test["date"]) >= 2
+        assert min_gap_days(train["date"], M.loc[b == "val", "date"]) >= 2
 
 
 def test_oyear():

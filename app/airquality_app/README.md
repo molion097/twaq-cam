@@ -1,17 +1,9 @@
 # airquality_app
 
-On-device air quality estimation from camera frames (LiteRT)
+Flutter app that runs an exported TWAQ-Cam network with LiteRT on the phone CPU: it reads a frame (JPEG) and the hourly
+weather, preprocesses them as the Python pipeline does (`aq/cache.py`, `aq/data.py`; checked bit for bit by
+`test/preprocess_test.dart`) and returns the estimate and its class. It is the tool behind the phone measurements of
+the paper (fidelity and latency jobs started over adb by `app/phone_run.sh`).
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Build and run: see "On-device inference" in the repository's README (`app/setup_toolchain.sh`, `app/native/build.sh`,
+`flutter build apk --release`).

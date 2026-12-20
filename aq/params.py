@@ -1,4 +1,4 @@
-"""Trainable parameters of the PM2.5 networks compared in Table 3 of the paper.
+"""Trainable parameters of the PM2.5 networks compared in Table 5 of the paper.
 
 Each network is built as it was trained (aq.model.AQNet; PE-PM2.5 with the authors' PM_Pie_Net, resnet18 body), with
 random weights (parameter counts do not depend on them), and its trainable parameters are counted. Zhu et al. uses

@@ -1,7 +1,7 @@
 """Run a queue of experiments (resumable, idempotent; safe with several workers).
 
-Queue file: one job per line, `train <aq.train args>`, `baselines <aq.baselines args>` or
-`pepm25 <aq.pe_pm25 args>`; `#` starts a comment.
+Queue file: one job per line, `train <aq.train args>`, `baselines <aq.baselines args>`, `pepm25 <aq.pe_pm25 args>`
+or `adapt <aq.adapt args>`; `#` starts a comment.
 
 Claiming: a worker runs a job only while holding an exclusive kernel lock (fcntl.flock, non-blocking) on
 results/queue_state/<queue>/<job key>.lock. The kernel drops the lock when the worker exits or crashes, so there are
@@ -37,7 +37,7 @@ import time
 from . import paths
 
 STATE_ROOT = paths.results("queue_state")
-MODULES = {"train": "aq.train", "baselines": "aq.baselines", "pepm25": "aq.pe_pm25"}
+MODULES = {"train": "aq.train", "baselines": "aq.baselines", "pepm25": "aq.pe_pm25", "adapt": "aq.adapt"}
 
 
 def prewarm(paths, chunk=64 << 20):

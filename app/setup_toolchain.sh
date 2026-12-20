@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs the Android build toolchain for the airquality Flutter app (outside the repo). Idempotent.
-#   Flutter 3.47.9 stable (Dart 3.13.7, 2026-10-29; matches the reference app's flutter >=3.44, dart >=3.13.1)
+#   Flutter 3.47.9 stable (Dart 3.13.7, 2026-10-29; meets the app's pubspec, Dart ^3.13.7)
 #   Android command-line tools -> SDK platform-tools, platform, build-tools, and the NDK version Flutter pins.
 # JDK: Eclipse Temurin 17 in user space (a system Java that is only a JRE, without javac, is rejected by Gradle:
 # "does not provide the required capabilities: [JAVA_COMPILER]").

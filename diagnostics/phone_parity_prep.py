@@ -5,9 +5,9 @@ Writes <out>/batch/<set>/frames.csv (name, humidity, temperature, wind_speed), i
 and <out>/ref/<set>__pytorch.csv (value and logits from the trained PyTorch model in fp32 on the GPU, TF32 off).
 The desktop LiteRT reference is added by phone_parity_litert.py (env `aq-export`).
 
-Usage: python diagnostics/phone_parity_prep.py --run results/runs/<run_id> --set r50 --n 50 [--role val]
+Usage: python diagnostics/phone_parity_prep.py --run results/runs/<run_id> --set v50 --n 50 [--role val]
 For out-of-year models (trained on all 2024 but December) use --role val: December 2024 frames need no crop, so the
-app's JPEG path is tested as before; parity is about numeric agreement, not accuracy.
+app's JPEG path is tested without a crop; parity is about numeric agreement, not accuracy.
 """
 import argparse
 import json
@@ -28,7 +28,7 @@ from aq.model import AQNet  # noqa: E402
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
-    ap.add_argument("--set", default="r50")
+    ap.add_argument("--set", default="v50")
     ap.add_argument("--n", type=int, default=50)
     ap.add_argument("--out", default=paths.results("phone"))
     ap.add_argument("--role", default="test", choices=["test", "val"],

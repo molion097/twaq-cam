@@ -14,6 +14,18 @@ transfer Station + time blocked transfer: for station s and half h (H1 = odd mon
          10 folds; every frame is tested exactly once.
 oyear    Out-of-year: train on all 2024 except validation month 12 (and its buffer day); test frames come from the
          separate 2025-26 manifest.
+
+Three training-size controls for the transfer split (validation and test rows unchanged; only training rows differ):
+month6sub      month6 with the training rows of every fold drawn at random (without replacement) down to the median
+               training size of the ten transfer folds: the station is seen, the training set is as small as in transfer.
+               Random frames keep almost every training day, so only the number of frames is matched.
+month6day      month6 with whole station-days of every fold's training rows drawn at random (without replacement) until
+               the same median transfer size is reached (the last drawn day cut to the exact count by random frames):
+               the number of frames and of station-days are both about those of transfer.
+transferseen   for each transfer fold: the test station's own frames of the other half (same edge-day and
+               validation-buffer rules; not in the validation month) join the training pool, which is then drawn at
+               random down to that fold's transfer training size. Same months, same size, same test and validation
+               rows as transfer; the only difference is whether the test station was seen in training.
 random_<target>  The earlier random frame-level split of that label set (the inflation reference only).
 """
 import argparse
@@ -73,6 +85,87 @@ def transfer(m: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+SUBSAMPLE_SEED = 20261218  # fixed before any control was trained
+
+
+def _draw(role: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
+    """Keep exactly n of the "train" rows (drawn at random); the others become unused ("")."""
+    idx = np.flatnonzero(role == "train")
+    assert n <= len(idx), (n, len(idx))
+    keep = rng.choice(idx, size=n, replace=False)
+    out = np.where(role == "train", "", role).astype(object)
+    out[keep] = "train"
+    return out
+
+
+def _draw_days(day: np.ndarray, role: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
+    """Keep exactly n of the "train" rows as whole days (`day` = one key per row, e.g. station and date) drawn at
+    random without replacement; the last drawn day is cut to the exact count by random frames."""
+    idx = np.flatnonzero(role == "train")
+    keys, inv = np.unique(day[idx], return_inverse=True)
+    order = rng.permutation(len(keys))
+    cum = np.cumsum(np.bincount(inv, minlength=len(keys))[order])
+    i = int(np.searchsorted(cum, n))  # days order[:i] hold fewer than n rows; day order[i] completes the count
+    assert i < len(keys), (n, int(cum[-1]))
+    keep = idx[np.isin(inv, order[:i])]
+    last = idx[inv == order[i]]
+    keep = np.concatenate([keep, rng.choice(last, size=n - len(keep), replace=False)])
+    out = np.where(role == "train", "", role).astype(object)
+    out[keep] = "train"
+    return out
+
+
+def _median_transfer_size(transfer_df: pd.DataFrame) -> int:
+    return int(np.median([(transfer_df[c] == "train").sum() for c in transfer_df.columns if c != "name"]))
+
+
+def month6sub(m: pd.DataFrame, month6_df: pd.DataFrame, transfer_df: pd.DataFrame) -> pd.DataFrame:
+    rng = np.random.default_rng(SUBSAMPLE_SEED)
+    n = _median_transfer_size(transfer_df)
+    out = pd.DataFrame({"name": m["name"]})
+    for c in [c for c in month6_df.columns if c != "name"]:
+        out[c] = _draw(month6_df[c].to_numpy(), n, rng)
+    return out
+
+
+def month6day(m: pd.DataFrame, month6_df: pd.DataFrame, transfer_df: pd.DataFrame) -> pd.DataFrame:
+    rng = np.random.default_rng(SUBSAMPLE_SEED + 2)
+    n = _median_transfer_size(transfer_df)
+    day = (m["station"].astype(str) + "_" + m["date"].astype(str)).to_numpy()
+    out = pd.DataFrame({"name": m["name"]})
+    for c in [c for c in month6_df.columns if c != "name"]:
+        out[c] = _draw_days(day, month6_df[c].to_numpy(), n, rng)
+    return out
+
+
+def own_station_pool(m: pd.DataFrame, fold: str, base_roles: np.ndarray) -> np.ndarray:
+    """Frames of the test station of transfer fold `fold` ("<station>_<half>") that a site-specific model may train on:
+    the other half's months, not the fold's validation month, not the first or last day of a month, not within a day
+    of a validation day (the same rules as transfer's training rows). Unused ("") in transfer itself."""
+    s, h = fold.split("_")
+    odd = (m["month"] % 2 == 1).to_numpy()
+    d = pd.to_datetime(m["date"])
+    edge = (d.dt.is_month_start | d.dt.is_month_end).to_numpy()
+    other_half = ~odd if h == "H1" else odd
+    own = (m["station"] == s).to_numpy() & other_half & (m["month"] != TRANSFER_VAL[h][s]).to_numpy() & ~edge
+    own &= ~_buffer_mask(m["date"], set(m.loc[base_roles == "val", "date"]))
+    assert (base_roles[own] == "").all()  # in transfer these frames were unused
+    return own
+
+
+def transferseen(m: pd.DataFrame, transfer_df: pd.DataFrame) -> pd.DataFrame:
+    rng = np.random.default_rng(SUBSAMPLE_SEED + 1)
+    out = pd.DataFrame({"name": m["name"]})
+    for c in [c for c in transfer_df.columns if c != "name"]:
+        base = transfer_df[c].to_numpy().astype(object)
+        n = int((base == "train").sum())
+        own = own_station_pool(m, c, base)
+        role = base.copy()
+        role[own] = "train"
+        out[c] = _draw(role, n, rng)
+    return out
+
+
 def oyear(m: pd.DataFrame) -> pd.DataFrame:
     role = np.where(m["month"] == 12, "val", "train")
     held = set(m.loc[role == "val", "date"])
@@ -93,6 +186,9 @@ def main():
     m = pd.read_csv(a.manifest, dtype={"station": str})
     os.makedirs(a.out, exist_ok=True)
     schemes = {"month6": month6(m), "transfer": transfer(m), "oyear": oyear(m)}
+    schemes["month6sub"] = month6sub(m, schemes["month6"], schemes["transfer"])
+    schemes["transferseen"] = transferseen(m, schemes["transfer"])
+    schemes["month6day"] = month6day(m, schemes["month6"], schemes["transfer"])
     for t in ("pm25", "pm10", "aqi"):
         schemes[f"random_{t}"] = random_split(m, t)
     for name, df in schemes.items():

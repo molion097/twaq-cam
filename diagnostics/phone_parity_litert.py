@@ -1,6 +1,6 @@
 """Desktop LiteRT reference on the same tensors as the phone (env `aq-export`): <out>/ref/<set>__litert_desktop.csv.
 
-Usage: python diagnostics/phone_parity_litert.py --model results/phone/models/<run_id> --set r50 --out results/phone
+Usage: python diagnostics/phone_parity_litert.py --model results/phone/models/<run_id> --set v50 --out results/phone
 """
 import argparse
 import json
@@ -14,7 +14,7 @@ from ai_edge_litert.interpreter import Interpreter
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, help="path prefix of <run_id>.tflite / .json")
-    ap.add_argument("--set", default="r50")
+    ap.add_argument("--set", default="v50")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     spec = json.load(open(a.model + ".json"))

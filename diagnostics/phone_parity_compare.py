@@ -3,7 +3,7 @@
   JPEG input, CPU:   99th-percentile |value diff| <= 0.5 and class agreement >= 99% vs desktop PyTorch.
 Writes a JSON summary next to the phone outputs and prints a table. CPU-only parsing (no model runs).
 
-Usage: python diagnostics/phone_parity_compare.py --phone-dir results/phone/out/<serial> --model <run_id> --set r50
+Usage: python diagnostics/phone_parity_compare.py --phone-dir results/phone/out/<serial> --model <run_id> --set v50
 """
 import argparse
 import json
@@ -27,7 +27,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--phone-dir", required=True)
     ap.add_argument("--model", required=True)
-    ap.add_argument("--set", default="r50")
+    ap.add_argument("--set", default="v50")
     a = ap.parse_args()
     ref_dir = paths.results("phone", "ref")
     pt = pd.read_csv(os.path.join(ref_dir, f"{a.set}__pytorch.csv")).set_index("name")

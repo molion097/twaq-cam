@@ -1,0 +1,21 @@
+# Day-matched training-size control, S0 image+weather, PM2.5 first.
+# month6day: month6 with whole station-days drawn until the median transfer training size (5,884 frames), so the
+# number of training days is also about that of transfer.
+train --target pm25 --backbone s0 --weather --scheme month6day --fold fold1
+train --target pm25 --backbone s0 --weather --scheme month6day --fold fold2
+train --target pm25 --backbone s0 --weather --scheme month6day --fold fold3
+train --target pm25 --backbone s0 --weather --scheme month6day --fold fold4
+train --target pm25 --backbone s0 --weather --scheme month6day --fold fold5
+train --target pm25 --backbone s0 --weather --scheme month6day --fold fold6
+train --target pm10 --backbone s0 --weather --scheme month6day --fold fold1
+train --target pm10 --backbone s0 --weather --scheme month6day --fold fold2
+train --target pm10 --backbone s0 --weather --scheme month6day --fold fold3
+train --target pm10 --backbone s0 --weather --scheme month6day --fold fold4
+train --target pm10 --backbone s0 --weather --scheme month6day --fold fold5
+train --target pm10 --backbone s0 --weather --scheme month6day --fold fold6
+train --target aqi --backbone s0 --weather --scheme month6day --fold fold1
+train --target aqi --backbone s0 --weather --scheme month6day --fold fold2
+train --target aqi --backbone s0 --weather --scheme month6day --fold fold3
+train --target aqi --backbone s0 --weather --scheme month6day --fold fold4
+train --target aqi --backbone s0 --weather --scheme month6day --fold fold5
+train --target aqi --backbone s0 --weather --scheme month6day --fold fold6

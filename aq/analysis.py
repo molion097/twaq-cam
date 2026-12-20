@@ -4,7 +4,11 @@
   larger_backbone, dct_branch, imbalance, backbones, prior_methods   PM2.5 design comparisons with the image+weather
                          network (Holm within each family; the first two are single tests)
   classification_pooled  pooled out-of-fold per-class results
+  month_cv_nearest       month CV, descriptive (no test): image+weather vs the nearest MOENV station's same-hour
+                         reading on matched rows, per fold
   unseen_stations        transfer split: image+weather vs the nearest MOENV station on matched rows, per station
+  unseen_stations_general  the same with the nearest general MOENV station as reference (differs only at 041 Taixi:
+                         Lunbei instead of the industrial Mailiao); a sensitivity check, not a rule
   camera_change          later-year RMSE vs 1.2 x month-CV RMSE per station, and by level of camera change
 
 Comparisons are paired by fold on matched test rows (rows where both models have a prediction):
@@ -12,7 +16,6 @@ Comparisons are paired by fold on matched test rows (rows where both models have
                    t = mean(d) / sqrt((1/k + n_test/n_train) * var(d)), df = k - 1, two-sided; 95% interval from the
                    same corrected standard error (Nadeau & Bengio 2003, Machine Learning 52:239-281)
   holm             Holm step-down adjustment across the three targets of one question
-  tost             two one-sided corrected t-tests against +-margin (margin = 5% of the reference model's mean RMSE)
   wilcoxon         Wilcoxon signed-rank on the per-fold differences, reported as a secondary sign check only
 No bootstrap anywhere. Classification tests use fold-level accuracy and balanced accuracy (same corrected t-test and
 Holm; a better = higher); pooled out-of-fold macro P/R/F1 and per-class recall with Wilson 95% intervals are
@@ -97,20 +100,6 @@ def corrected_ttest(d, ratio: float) -> dict:
             "p": float(2 * stats.t.sf(abs(t), k - 1)), "ci95": [mean - q * se, mean + q * se]}
 
 
-def tost(d, ratio: float, margin: float) -> dict:
-    """Equivalence of the mean difference within +-margin: p = max of the two one-sided corrected tests."""
-    d = np.asarray(d, float)
-    k = len(d)
-    se = float(np.sqrt((1.0 / k + ratio) * d.var(ddof=1)))
-    if se == 0:
-        p = 0.0 if abs(d.mean()) < margin else 1.0
-        return {"margin": margin, "p": p, "equivalent": p < 0.05}
-    p_low = stats.t.sf((d.mean() + margin) / se, k - 1)   # H0: diff <= -margin
-    p_high = stats.t.cdf((d.mean() - margin) / se, k - 1)  # H0: diff >= +margin
-    p = float(max(p_low, p_high))
-    return {"margin": float(margin), "p": p, "equivalent": p < 0.05}
-
-
 def holm(pvals: dict) -> dict:
     """Holm step-down adjusted p-values for {name: p} (NaN p-values are left out and returned as NaN)."""
     items = sorted([(p, n) for n, p in pvals.items() if p == p])
@@ -121,12 +110,17 @@ def holm(pvals: dict) -> dict:
     return out
 
 
-def compare(target, a, b, scheme="month6", folds=None, metric="rmse") -> dict:
-    """Paired per-fold comparison of model a vs model b on matched rows; d = metric(a) - metric(b)."""
-    folds = folds or (MONTH6_FOLDS if scheme == "month6" else TRANSFER_FOLDS)
+def compare(target, a, b, scheme="month6", folds=None, metric="rmse", scheme_b=None, n_train_from="min") -> dict:
+    """Paired per-fold comparison of model a vs model b on matched rows; d = metric(a) - metric(b). Model b is read
+    from scheme_b (default: the same scheme), so one model can be compared across two schemes with the same test
+    rows; the corrected t-test then uses the smaller of the two training sizes (the larger test/train ratio), or with
+    n_train_from="a" scheme a's own training size (the rule registered for adaptation: transfer rows + adaptation
+    frames)."""
+    scheme_b = scheme_b or scheme
+    folds = folds or (MONTH6_FOLDS if scheme.startswith("month6") else TRANSFER_FOLDS)
     rows, missing = [], []
     for f in folds:
-        pa, pb = load(target, a, scheme, f), load(target, b, scheme, f)
+        pa, pb = load(target, a, scheme, f), load(target, b, scheme_b, f)
         if pa is None or pb is None:
             missing.append(f)
             continue
@@ -144,9 +138,13 @@ def compare(target, a, b, scheme="month6", folds=None, metric="rmse") -> dict:
             va = M.classification(c, cls_pred(pa.loc[idx], target), k)[metric]
             vb = M.classification(c, cls_pred(pb.loc[idx], target), k)[metric]
         sizes = fold_sizes(target, scheme, f)
+        if scheme_b != scheme and n_train_from == "min":
+            sb = fold_sizes(target, scheme_b, f)
+            sizes = (min(sizes[0], sb[0]), sizes[1]) if sizes and sb else None
         rows.append({"fold": f, "a": va, "b": vb, "d": va - vb, "n_matched": int(len(idx)),
                      "n_train": sizes[0] if sizes else np.nan, "n_test": sizes[1] if sizes else np.nan})
-    out = {"target": target, "a": a, "b": b, "scheme": scheme, "metric": metric, "folds": rows, "missing": missing}
+    out = {"target": target, "a": a, "b": b, "scheme": scheme, "scheme_b": scheme_b, "metric": metric, "folds": rows,
+           "missing": missing}
     if len(rows) >= 2 and not missing:
         df = pd.DataFrame(rows)
         ratio = float((df["n_test"] / df["n_train"]).mean())
@@ -154,7 +152,6 @@ def compare(target, a, b, scheme="month6", folds=None, metric="rmse") -> dict:
         out["mean_a"], out["mean_b"] = float(df["a"].mean()), float(df["b"].mean())
         out["sd_a"], out["sd_b"] = float(df["a"].std(ddof=1)), float(df["b"].std(ddof=1))
         out["ttest"] = corrected_ttest(df["d"], ratio)
-        out["tost_5pct"] = tost(df["d"], ratio, 0.05 * out["mean_b"])
         try:
             out["wilcoxon_p"] = float(stats.wilcoxon(df["d"]).pvalue)
         except ValueError:
@@ -187,7 +184,7 @@ def question(name, pairs, rule) -> dict:
 def pooled_classification(target, model, scheme="month6", folds=None) -> dict:
     """Descriptive: pooled out-of-fold accuracy, macro/weighted P/R/F1, confusion matrix, and per-class recall with
     Wilson 95% intervals (every frame is tested once per scheme, so the folds' test rows do not overlap)."""
-    folds = folds or (MONTH6_FOLDS if scheme == "month6" else TRANSFER_FOLDS)
+    folds = folds or (MONTH6_FOLDS if scheme.startswith("month6") else TRANSFER_FOLDS)
     parts = [load(target, model, scheme, f) for f in folds]
     if any(p is None for p in parts):
         return {"status": "runs missing"}
@@ -205,15 +202,14 @@ def pooled_classification(target, model, scheme="month6", folds=None) -> dict:
 
 def holm_family(res: dict) -> dict:
     """One family of comparisons with the image+weather network: Holm across the comparisons of one question;
-    'better' = adjusted p < 0.05 and lower RMSE; 'worse' = adjusted p < 0.05 and higher RMSE; 'equivalent' = TOST at
-    +-5%; else 'inconclusive'."""
+    'better' = adjusted p < 0.05 and lower RMSE; 'worse' = adjusted p < 0.05 and higher RMSE; else 'not significant'
+    (which does not show that the two models are equivalent)."""
     if all("ttest" in r for r in res.values()):
         adj = holm({k: r["ttest"]["p"] for k, r in res.items()})
         for k, r in res.items():
             r["p_holm"] = adj[k]
             sig = adj[k] < 0.05
-            r["verdict"] = ("better" if sig and r["ttest"]["mean"] < 0 else "worse" if sig else
-                            "equivalent" if r["tost_5pct"]["equivalent"] else "inconclusive")
+            r["verdict"] = "better" if sig and r["ttest"]["mean"] < 0 else "worse" if sig else "not significant"
     return res
 
 
@@ -238,13 +234,26 @@ def per_station_rmse(target, model, scheme, folds) -> dict:
     return {s: M.regression(g["y"], g["pred"]) for s, g in df.groupby("station")}
 
 
-def unseen_stations(target="pm25", model="s0+w") -> dict:
-    """Transfer split, per station: image+weather RMSE vs nearest-station RMSE on matched rows (both halves pooled)."""
+def month_cv_vs_nearest(target="pm25", model="s0+w") -> dict:
+    """Month CV, descriptive only (no test is part of any rule): per-fold RMSE of the network and of the nearest MOENV
+    station's same-hour reading on the rows where both exist (Matsu has no nearest station, so its rows drop out)."""
+    r = compare(target, model, "nearest_station")
+    out = {k: r[k] for k in ("target", "a", "b", "scheme", "folds", "missing", "mean_a", "mean_b", "sd_a", "sd_b")
+           if k in r}
+    out["folds_a_lower"] = int(sum(row["d"] < 0 for row in r["folds"]))
+    return out
+
+
+def unseen_stations(target="pm25", model="s0+w", scheme="transfer", ref="nearest_station") -> dict:
+    """Transfer split, per station: image+weather RMSE vs nearest-station RMSE on matched rows (both halves pooled).
+    `scheme` names the network's runs on the transfer folds' test rows (transfer, transferseen, adapt<k>d); the
+    nearest-station baseline is always read from the transfer folds (same test rows). `ref` = "nearest_general_station"
+    uses the nearest general MOENV station instead (the sensitivity check at Taixi)."""
     out = {}
     for s in STATIONS:
         folds = [f"{s}_H1", f"{s}_H2"]
-        pa = [load(target, model, "transfer", f) for f in folds]
-        pb = [load(target, "nearest_station", "transfer", f) for f in folds]
+        pa = [load(target, model, scheme, f) for f in folds]
+        pb = [load(target, ref, "transfer", f) for f in folds]
         if any(p is None for p in pa):
             out[s] = {"status": "image runs missing"}
             continue
@@ -321,7 +330,9 @@ def main():
     res["prior_methods"] = holm_family({m: compare("pm25", "s0+w", m) for m in ("zhu2019", "pepm25")})  # a = ours
     res["classification_pooled"] = {t: {m: pooled_classification(t, m) for m in ("s0+w", "s0", "noimg+w", "gbm", "zhu2019")}
                                      for t in TARGETS}
+    res["month_cv_nearest"] = {t: month_cv_vs_nearest(t) for t in TARGETS}
     res["unseen_stations"] = {t: unseen_stations(t) for t in TARGETS}
+    res["unseen_stations_general"] = {t: unseen_stations(t, ref="nearest_general_station") for t in TARGETS}
     res["camera_change"] = {t: camera_change(t) for t in ("pm25", "pm10")}
     with open(os.path.join(a.out, "claims.json"), "w") as f:
         json.dump(res, f, indent=2, default=float)

@@ -3,7 +3,7 @@ import math
 
 from scipy import stats
 
-from aq.analysis import corrected_ttest, holm, tost
+from aq.analysis import corrected_ttest, holm
 
 
 def test_corrected_ttest_matches_hand_computation():
@@ -25,11 +25,6 @@ def test_correction_widens_the_interval():
 def test_holm_step_down():
     adj = holm({"a": 0.01, "b": 0.04, "c": 0.03})
     assert abs(adj["a"] - 0.03) < 1e-12 and abs(adj["c"] - 0.06) < 1e-12 and abs(adj["b"] - 0.06) < 1e-12
-
-
-def test_tost_equivalence_and_not():
-    assert tost([0.01, -0.02, 0.0, 0.02, -0.01, 0.01], 0.2, margin=0.3)["equivalent"]
-    assert not tost([0.5, 0.6, 0.4, 0.7, 0.5, 0.6], 0.2, margin=0.3)["equivalent"]
 
 
 def _fake_runs(root, rng):
@@ -71,7 +66,57 @@ def test_classification_compare_and_pooled_with_a_baseline(tmp_path, monkeypatch
     assert 0 <= lo <= p["per_class"]["recall"][0] <= hi <= 1
 
 
-def test_g4_missing_comparator_runs_is_incomplete_not_no_comparator(tmp_path, monkeypatch):
+def test_month_cv_vs_nearest_uses_matched_rows_and_no_test(tmp_path, monkeypatch):
+    import json
+    import os
+
+    import numpy as np
+    import pandas as pd
+
+    from aq import analysis as A
+    monkeypatch.setenv("AQ_RESULTS", str(tmp_path))
+    _fake_runs(str(tmp_path), np.random.default_rng(0))
+    for f in A.MONTH6_FOLDS:  # nearest station: same rows, no reading on the first 50, errors of 6 elsewhere
+        net = pd.read_csv(tmp_path / "runs" / f"pm25__s0+w__month6__{f}" / "predictions_test.csv")
+        pred = net["y"] + 6.0
+        pred[:50] = np.nan
+        d = tmp_path / "baselines" / f"pm25__nearest_station__month6__{f}"
+        os.makedirs(d)
+        net.assign(pred=pred)[["name", "station", "y", "pred", "cls"]].to_csv(d / "predictions_test.csv", index=False)
+        json.dump({}, open(d / "metrics.json", "w"))
+    r = A.month_cv_vs_nearest("pm25")
+    assert all(row["n_matched"] == 150 for row in r["folds"])  # only rows where both predict
+    assert abs(r["mean_b"] - 6.0) < 1e-9 and r["folds_a_lower"] == 6  # network errors ~3 < 6 in every fold
+    assert "ttest" not in r
+
+
+def test_random_split_network_vs_month_cv_on_the_same_frames(tmp_path, monkeypatch):
+    """aq.random_split scores the random-split run and the pooled month-CV predictions on the same test frames."""
+    import json
+    import os
+
+    import numpy as np
+    import pandas as pd
+    monkeypatch.setenv("AQ_RESULTS", str(tmp_path))
+    _fake_runs(str(tmp_path), np.random.default_rng(0))
+    from aq.random_split import network_vs_month_cv
+    assert network_vs_month_cv()["status"] == "missing"
+    cv = pd.concat(pd.read_csv(tmp_path / "runs" / f"pm25__s0+w__month6__fold{i}" / "predictions_test.csv")
+                   for i in range(1, 7)).set_index("name")
+    pick = cv.index[::7]
+    d = tmp_path / "runs" / "pm25__s0+w__random_pm25__orig"
+    os.makedirs(d)
+    pd.DataFrame({"name": pick, "station": "037", "y": cv.loc[pick, "y"].to_numpy(),
+                  "pred": cv.loc[pick, "y"].to_numpy() + 2.0}).to_csv(d / "predictions_test.csv", index=False)
+    json.dump({}, open(d / "metrics.json", "w"))
+    r = network_vs_month_cv()
+    assert r["status"] == "complete" and r["n"] == r["n_random_test"] == len(pick)
+    assert abs(r["random_split"]["rmse"] - 2.0) < 1e-9
+    want = float(np.sqrt(((cv.loc[pick, "pred"] - cv.loc[pick, "y"]) ** 2).mean()))
+    assert abs(r["month_cv_same_frames"]["rmse"] - want) < 1e-9
+
+
+def test_unseen_stations_missing_comparator_runs_is_incomplete_not_no_comparator(tmp_path, monkeypatch):
     import json
     import os
 

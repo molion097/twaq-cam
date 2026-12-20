@@ -1,4 +1,4 @@
-"""Unit tests for labels, model shapes and preprocessing fidelity. Run from code/: python -m pytest -q tests"""
+"""Unit tests for labels, model shapes and preprocessing fidelity. Run from the repository root: python -m pytest -q tests"""
 import numpy as np
 import pytest
 import torch

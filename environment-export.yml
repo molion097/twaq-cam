@@ -1,4 +1,5 @@
-# LiteRT export and desktop LiteRT checks (aq.export, diagnostics/phone_parity_*), CPU only.
+# LiteRT export and desktop LiteRT checks (aq.export, diagnostics/litert_eval.py, phone_parity_litert.py and
+# phone_parity_compare.py), CPU only; phone_parity_prep.py runs in env aq (GPU).
 #   conda env create -f environment-export.yml && conda activate aq-export
 name: aq-export
 channels:
